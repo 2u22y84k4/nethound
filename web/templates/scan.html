@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Scan #{{ scan.id }} — NetHound{% endblock %}
+
+{% block content %}
+<h1>
+  Scan <span style="color:var(--accent)">#{{ scan.id }}</span>
+  <span class="dim" style="font-size:.9rem; margin-left:.75rem;">{{ scan.target }}</span>
+</h1>
+
+<div class="card" style="margin-bottom:1.5rem; display:flex; gap:2.5rem;">
+  <div><span class="dim">Args</span><br><code>{{ scan.scan_args or "—" }}</code></div>
+  <div><span class="dim">Started</span><br>{{ scan.started_at.strftime('%Y-%m-%d %H:%M:%S') }}</div>
+  <div><span class="dim">Finished</span><br>
+    {% if scan.finished_at %}{{ scan.finished_at.strftime('%Y-%m-%d %H:%M:%S') }}
+    {% else %}<span class="badge badge-yellow">running</span>{% endif %}
+  </div>
+  <div><span class="dim">Hosts found</span><br>{{ hosts | length }}</div>
+</div>
+
+{% if hosts %}
+  {% for item in hosts %}
+  <div class="card" style="margin-bottom:1rem;">
+    <div style="display:flex; align-items:center; gap:1rem; margin-bottom:.75rem;">
+      <a href="/host/{{ item.host.ip }}" style="font-size:1rem; font-weight:600;">{{ item.host.ip }}</a>
+      {% if item.host.hostname %}<span class="dim">{{ item.host.hostname }}</span>{% endif %}
+      {% if item.host.status == 'up' %}
+        <span class="badge badge-green">up</span>
+      {% else %}
+        <span class="badge badge-red">{{ item.host.status }}</span>
+      {% endif %}
+    </div>
+
+    {% if item.ports %}
+    <table>
+      <thead>
+        <tr>
+          <th>Port</th>
+          <th>Proto</th>
+          <th>State</th>
+          <th>Service</th>
+          <th>Version</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in item.ports %}
+        <tr>
+          <td><strong>{{ p.port }}</strong></td>
+          <td class="dim">{{ p.protocol }}</td>
+          <td>
+            {% if p.state == 'open' %}
+              <span class="badge badge-green">open</span>
+            {% elif p.state == 'filtered' %}
+              <span class="badge badge-yellow">filtered</span>
+            {% else %}
+              <span class="badge badge-dim">{{ p.state }}</span>
+            {% endif %}
+          </td>
+          <td>{{ p.service or "—" }}</td>
+          <td class="dim">{{ p.version or "—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <p class="dim">No open ports found.</p>
+    {% endif %}
+  </div>
+  {% endfor %}
+{% else %}
+  <p class="empty">No hosts discovered in this scan.</p>
+{% endif %}
+{% endblock %}

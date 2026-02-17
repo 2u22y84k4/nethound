@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Host {{ ip }} — NetHound{% endblock %}
+
+{% block content %}
+<h1>Host <span style="color:var(--accent)">{{ ip }}</span></h1>
+
+{% if history %}
+<table>
+  <thead>
+    <tr>
+      <th>Scan date</th>
+      <th>Hostname</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for host, started_at in history %}
+    <tr>
+      <td>
+        <a href="/scan/{{ host.scan_id }}">{{ started_at.strftime('%Y-%m-%d %H:%M:%S') }}</a>
+      </td>
+      <td class="dim">{{ host.hostname or "—" }}</td>
+      <td>
+        {% if host.status == 'up' %}
+          <span class="badge badge-green">up</span>
+        {% else %}
+          <span class="badge badge-red">{{ host.status }}</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+  <p class="empty">No history found for this host.</p>
+{% endif %}
+{% endblock %}

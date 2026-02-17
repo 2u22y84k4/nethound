@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}NetHound — Dashboard{% endblock %}
+
+{% block content %}
+<h1>Dashboard</h1>
+
+<div class="grid-2">
+
+  <!-- Scan history -->
+  <div class="card">
+    <h2>Recent Scans</h2>
+    {% if scans %}
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Target</th>
+          <th>Started</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in scans %}
+        <tr>
+          <td><a href="/scan/{{ s.id }}">#{{ s.id }}</a></td>
+          <td>{{ s.target }}</td>
+          <td class="dim">{{ s.started_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td>
+            {% if s.finished_at %}
+              <span class="badge badge-green">done</span>
+            {% else %}
+              <span class="badge badge-yellow">running</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <p class="empty">No scans yet. Run <code>nethound scan &lt;target&gt;</code> to get started.</p>
+    {% endif %}
+  </div>
+
+  <!-- Recent changes -->
+  <div class="card">
+    <h2>Recent Changes</h2>
+    {% if changes %}
+    <table>
+      <thead>
+        <tr>
+          <th>IP</th>
+          <th>Type</th>
+          <th>Detail</th>
+          <th>Scan</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in changes %}
+        <tr>
+          <td><a href="/host/{{ c.ip }}">{{ c.ip }}</a></td>
+          <td>
+            {% if c.change_type == 'new_host' %}
+              <span class="badge badge-green">✚ new host</span>
+            {% elif c.change_type == 'host_down' %}
+              <span class="badge badge-red">✖ host down</span>
+            {% elif c.change_type == 'port_opened' %}
+              <span class="badge badge-yellow">▲ port opened</span>
+            {% elif c.change_type == 'port_closed' %}
+              <span class="badge badge-dim">▼ port closed</span>
+            {% endif %}
+          </td>
+          <td class="dim">{{ c.detail or "—" }}</td>
+          <td><a href="/scan/{{ c.scan_id }}">#{{ c.scan_id }}</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <p class="empty">No changes detected yet.</p>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}
